@@ -1,33 +1,43 @@
 name: Build Android APK
+
 on:
   push:
-    branches: [ main ]
+    branches: [ "main" ]
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
+          distribution: 'zulu'
           java-version: '17'
-      - uses: subosito/flutter-action@v2
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
-      - name: Construieste APK
+
+      - name: Create Flutter project and copy files
         run: |
-          flutter create app_credit --org com.xlife20
-          cp pubspec.yaml app_credit/pubspec.yaml
-          cp main.dart app_credit/lib/main.dart
-          sed -i 's/<application/<uses-permission android:name="android.permission.INTERNET"\/>\n    <application android:allowBackup="true" android:fullBackupContent="true"/g' app_credit/android/app/src/main/AndroidManifest.xml
-          sed -i 's/android:label="app_credit"/android:label="Rambursare Credit"/g' app_credit/android/app/src/main/AndroidManifest.xml
-          cd app_credit
+          flutter create app_temp --org com.xlife20 --project-name rambursare_credit
+          cp main.dart app_temp/lib/main.dart
+          cp pubspec.yaml app_temp/pubspec.yaml
+
+      - name: Build Signed APK
+        working-directory: app_temp
+        run: |
           flutter pub get
-          flutter build apk --release
-      - name: Incarca APK
+          flutter build apk --debug
+
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Rambursare-Credit-APK
-          path: app_credit/build/app/outputs/flutter-apk/app-release.apk
+          path: app_temp/build/app/outputs/flutter-apk/app-debug.apk
