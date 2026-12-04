@@ -68,7 +68,6 @@ class _ScadentarPageState extends State<ScadentarPage> {
 
   double _r2(double v) => (v * 100).roundToDouble() / 100;
   String _feur(double v) => v > 0 ? "${_fmt.format(v)} €" : "";
-
   void _edit(int i) {
     final rc = TextEditingController(text: _baza[i].rata > 0 ? _baza[i].rata.toString() : "");
     final ac = TextEditingController(text: _baza[i].anticipata > 0 ? _baza[i].anticipata.toString() : "");
@@ -140,3 +139,24 @@ class _ScadentarPageState extends State<ScadentarPage> {
         Expanded(child: SingleChildScrollView(scrollDirection: Axis.vertical, child: SingleChildScrollView(scrollDirection: Axis.horizontal, child: DataTable(
           headingRowColor: WidgetStateProperty.all(const Color(0xFFEBF3F7)),
           columns: const [DataColumn(label: Text("Dată")), DataColumn(label: Text("Sold Inițial")), DataColumn(label: Text("Rată ✏️")), DataColumn(label: Text("Dobândă")), DataColumn(label: Text("Capital")), DataColumn(label: Text("Anticipat ✏️")), DataColumn(label: Text("Comision ✏️")), DataColumn(label: Text("Sold Rămas"))],
+          rows: vis.map((r) {
+            int idx = r['i'];
+            return DataRow(
+              color: WidgetStateProperty.resolveWith<Color?>((states) => r['a'] > 0 ? const Color(0xFFE8F5E9) : null),
+              cells: [
+                DataCell(Text(r['dt'])),
+                DataCell(Text(_feur(r['si']))),
+                DataCell(Text(_feur(r['r'])), onTap: () => _edit(idx)),
+                DataCell(Text(_feur(r['d']))),
+                DataCell(Text(_feur(r['c']))),
+                DataCell(Text(_feur(r['a'])), onTap: () => _edit(idx)),
+                DataCell(Text(_feur(r['cm'])), onTap: () => _edit(idx)),
+                DataCell(Text(_feur(r['sr']), style: const TextStyle(fontWeight: FontWeight.bold))),
+              ],
+            );
+          }).toList(),
+        )))),
+      ]),
+    );
+  }
+}
