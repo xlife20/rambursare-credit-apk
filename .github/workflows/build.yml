@@ -30,14 +30,14 @@ jobs:
           cp main.dart app_temp/lib/main.dart
           cp pubspec.yaml app_temp/pubspec.yaml
 
-      - name: Build Signed APK
+      - name: Build Release APK
         working-directory: app_temp
         run: |
           flutter pub get
-          flutter build apk --debug
+          flutter build apk --release
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Rambursare-Credit-APK
-          path: app_temp/build/app/outputs/flutter-apk/app-debug.apk
+          path: app_temp/build/app/outputs/flutter-apk/app-release.apk
