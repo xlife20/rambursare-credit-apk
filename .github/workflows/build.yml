@@ -33,12 +33,12 @@ jobs:
           cp main.dart app_temp/lib/main.dart
           cp pubspec.yaml app_temp/pubspec.yaml
 
-      - name: Build Release APK
+      - name: Build APK
         working-directory: app_temp
         run: |
           flutter pub get
-          flutter build apk --release
-          cp build/app/outputs/flutter-apk/app-release.apk ../rambursare-credit.apk
+          flutter build apk --debug
+          cp build/app/outputs/flutter-apk/app-debug.apk ../rambursare-credit.apk
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
@@ -47,7 +47,7 @@ jobs:
           path: rambursare-credit.apk
 
       - name: Publish to GitHub Releases
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
           name: "Rambursare Credit APK (Ultima versiune)"
